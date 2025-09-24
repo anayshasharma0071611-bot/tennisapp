@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tennis Analysis Results</title>
+    <style>
+        /* ... (keep your existing CSS unchanged) ... */
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎾 Tennis Analysis Results</h1>
+            <p>AI-powered analysis of your tennis video</p>
+        </div>
+        
+        <div class="results-grid">
+            <div class="video-section">
+                <h2>📹 Annotated Video</h2>
+                <div class="video-container">
+                    {% if file_id %}
+                    <video width="100%" height="100%" controls>
+                        <source src="/download/{{ file_id }}/video" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    {% else %}
+                    <div class="video-placeholder">
+                        <p>Annotated video will appear here</p>
+                        <small>Video processing complete</small>
+                    </div>
+                    {% endif %}
+                </div>
+                <div style="text-align: center;">
+                    {% if file_id %}
+                    <a href="/download/{{ file_id }}/video" class="btn">Download Annotated Video</a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="summary-section">
+                <h2>📊 Detected Strokes</h2>
+                <div class="metric-grid">
+                    {% if strokes and strokes|length > 0 %}
+                        {% for stroke in strokes %}
+                        <div class="metric-card">
+                            <div class="metric-value">{{ stroke.stroke_type|capitalize }}</div>
+                            <div class="metric-label">Type</div>
+                            <div class="metric-value" style="font-size:1.2rem;">
+                                {{ (stroke.speed * 2.23694)|round(1) }} mph
+                            </div>
+                            <div class="metric-label">Speed</div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="metric-card">
+                            <div class="metric-value">-</div>
+                            <div class="metric-label">No strokes detected</div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="details-section">
+            <h3>📈 Stroke Details</h3>
+            {% if strokes and strokes|length > 0 %}
+                {% for stroke in strokes %}
+                <div class="detail-item">
+                    <span class="detail-label">Stroke {{ loop.index }}</span>
+                    <span class="detail-value">
+                        {{ stroke.stroke_type|capitalize }} — 
+                        {{ (stroke.speed * 2.23694)|round(1) }} mph
+                        (Frames: {{ stroke.start_frame }}-{{ stroke.end_frame }})
+                    </span>
+            
+                    {% if stroke.biomechanics %}
+                    <ul style="margin: 6px 0 10px 20px; color: #555; font-size: 0.95rem;">
+                        {% if stroke.biomechanics.avg_shoulder_rotation is defined %}
+                        <li>Shoulder rotation: {{ stroke.biomechanics.avg_shoulder_rotation }}°</li>
+                        {% endif %}
+                        {% if stroke.biomechanics.avg_knee_bend is defined %}
+                        <li>Knee bend: {{ stroke.biomechanics.avg_knee_bend }}</li>
+                        {% endif %}
+                        {% if stroke.biomechanics.avg_contact_height is defined %}
+                        <li>Contact height: {{ stroke.biomechanics.avg_contact_height }}</li>
+                        {% endif %}
+                    </ul>
+                    {% else %}
+                    <p style="margin: 6px 0 10px 20px; font-size: 0.9rem; color: #888;">
+                        No biomechanical data available.
+                    </p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="detail-item">
+                    <span class="detail-label">No strokes detected</span>
+                </div>
+            {% endif %}
+        </div>
+
+        
+        <div class="download-section">
+            <h3>💾 Downloads</h3>
+            <p style="margin-bottom: 1.5rem;">Download your analysis results</p>
+            <div class="download-buttons">
+                {% if file_id %}
+                <a href="/download/{{ file_id }}/video" class="btn">📹 Download Video</a>
+                <a href="/download/{{ file_id }}/json" class="btn btn-secondary">📄 Download JSON Report</a>
+                {% endif %}
+                <a href="/" class="btn btn-secondary">🔄 Analyze Another Video</a>
+            </div>
+        </div>
+        <div class="details-section">
+            <h3>📝 Feedback Summary</h3>
+            <div style="white-space: pre-line; color: #333;">
+                {{ feedback or "No feedback available." }}
+            </div>
+        </div>
+    </div>
+</body>
+</html>
